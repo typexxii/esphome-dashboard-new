@@ -1,0 +1,485 @@
+id: outdoor
+widgets:
+  # ── Header ────────────────────────────────────────────────────────────────
+  - type: obj
+    x: 0
+    y: 0
+    width: 320
+    height: 60
+    bg_color: 0x33394A
+    border_width: 0
+    radius: 0
+    pad_all: 0
+    widgets:
+      - type: label
+        x: 12
+        y: 8
+        text_font: montserrat_20
+        text_color: 0xFFFFFF
+        text: "Outdoor"
+      - type: label
+        id: outdoor_temp_label
+        x: 12
+        y: 36
+        text_font: montserrat_14
+        text_color: 0xCCCCCC
+        text: "--°C"
+      - type: label
+        id: outdoor_humidity_label
+        x: 80
+        y: 36
+        text_font: montserrat_14
+        text_color: 0xCCCCCC
+        text: "--%"
+      - type: button
+        x: 282
+        y: 32
+        width: 30
+        height: 24
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - script.execute: show_settings
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_14
+            text: ""
+            text_color: 0xFFFFFF
+
+  # ── Content grid ──────────────────────────────────────────────────────────
+  - type: obj
+    x: 8
+    y: 68
+    width: 304
+    height: 344
+    bg_opa: transparent
+    border_width: 0
+    pad_all: 0
+    layout:
+      type: GRID
+      grid_columns: [FR(1), FR(1)]
+      grid_rows: [FR(1), FR(1), FR(1)]
+      pad_row: 8
+      pad_column: 8
+    widgets:
+      # ── front_door — RGB ───────────────────────────────────────────────────
+      - type: obj
+        id: front_door_button_card
+        grid_cell_column_pos: 0
+        grid_cell_row_pos: 0
+        width: content
+        height: content
+        bg_color: 0x5A6173
+        border_width: 0
+        radius: 20
+        shadow_width: 0
+        pad_all: 8
+        on_short_click:
+          - homeassistant.service:
+              service: light.toggle
+              data:
+                entity_id: light.front_door
+        on_long_press:
+          - script.execute:
+              id: show_light_control
+              light_entity: "light.front_door"
+              light_uid: "front_door"
+              red: !lambda |-
+                auto s = id(front_door_red_sensor).state;
+                return std::isnan(s) ? 255 : (int)s;
+              green: !lambda |-
+                auto s = id(front_door_green_sensor).state;
+                return std::isnan(s) ? 255 : (int)s;
+              blue: !lambda |-
+                auto s = id(front_door_blue_sensor).state;
+                return std::isnan(s) ? 255 : (int)s;
+              brightness: !lambda |-
+                auto s = id(front_door_brightness_sensor).state;
+                return (std::isnan(s) || s <= 1) ? 255 : (int)s;
+              kelvin: !lambda |-
+                auto s = id(front_door_color_temp_sensor).state;
+                return (std::isnan(s) || s <= 0) ? 2700 : (int)s;
+        widgets:
+          - type: obj
+            id: front_door_state_border
+            width: 100%
+            height: 100%
+            x: 0
+            y: 0
+            bg_opa: transparent
+            border_width: 2
+            border_color: 0x00B6FF
+            border_opa: 0
+            radius: 18
+            shadow_width: 0
+          - type: arc
+            id: front_door_brightness_arc
+            align: TOP_MID
+            y: 4
+            width: 52
+            height: 52
+            arc_color: 0x00B6FF
+            arc_width: 3
+            bg_arc_color: 0x333333
+            bg_arc_width: 3
+            start_angle: 135
+            end_angle: 405
+            min_value: 0
+            max_value: 255
+            value: 255
+            indicator:
+              arc_color: 0x00B6FF
+          - type: label
+            align: TOP_MID
+            y: 14
+            text_font: montserrat_20
+            text_color: 0xFFFFFF
+            text: ""
+          - type: label
+            align: BOTTOM_MID
+            y: -6
+            text_font: montserrat_12
+            text_color: 0xCCCCCC
+            text: "Front Door"
+
+      # ── back_door — RGB ────────────────────────────────────────────────────
+      - type: obj
+        id: back_door_button_card
+        grid_cell_column_pos: 1
+        grid_cell_row_pos: 0
+        width: content
+        height: content
+        bg_color: 0x5A6173
+        border_width: 0
+        radius: 20
+        shadow_width: 0
+        pad_all: 8
+        on_short_click:
+          - homeassistant.service:
+              service: light.toggle
+              data:
+                entity_id: light.back_deck
+        on_long_press:
+          - script.execute:
+              id: show_light_control
+              light_entity: "light.back_deck"
+              light_uid: "back_door"
+              red: !lambda |-
+                auto s = id(back_door_red_sensor).state;
+                return std::isnan(s) ? 255 : (int)s;
+              green: !lambda |-
+                auto s = id(back_door_green_sensor).state;
+                return std::isnan(s) ? 255 : (int)s;
+              blue: !lambda |-
+                auto s = id(back_door_blue_sensor).state;
+                return std::isnan(s) ? 255 : (int)s;
+              brightness: !lambda |-
+                auto s = id(back_door_brightness_sensor).state;
+                return (std::isnan(s) || s <= 1) ? 255 : (int)s;
+              kelvin: !lambda |-
+                auto s = id(back_door_color_temp_sensor).state;
+                return (std::isnan(s) || s <= 0) ? 2700 : (int)s;
+        widgets:
+          - type: obj
+            id: back_door_state_border
+            width: 100%
+            height: 100%
+            x: 0
+            y: 0
+            bg_opa: transparent
+            border_width: 2
+            border_color: 0x00B6FF
+            border_opa: 0
+            radius: 18
+            shadow_width: 0
+          - type: arc
+            id: back_door_brightness_arc
+            align: TOP_MID
+            y: 4
+            width: 52
+            height: 52
+            arc_color: 0x00B6FF
+            arc_width: 3
+            bg_arc_color: 0x333333
+            bg_arc_width: 3
+            start_angle: 135
+            end_angle: 405
+            min_value: 0
+            max_value: 255
+            value: 255
+            indicator:
+              arc_color: 0x00B6FF
+          - type: label
+            align: TOP_MID
+            y: 14
+            text_font: montserrat_20
+            text_color: 0xFFFFFF
+            text: ""
+          - type: label
+            align: BOTTOM_MID
+            y: -6
+            text_font: montserrat_12
+            text_color: 0xCCCCCC
+            text: "Back Deck"
+
+      # ── side_door — simple ─────────────────────────────────────────────────
+      - type: obj
+        id: side_door_button_card
+        grid_cell_column_pos: 0
+        grid_cell_row_pos: 1
+        width: content
+        height: content
+        bg_color: 0x5A6173
+        border_width: 0
+        radius: 20
+        shadow_width: 0
+        pad_all: 8
+        on_short_click:
+          - homeassistant.service:
+              service: light.toggle
+              data:
+                entity_id: light.side_deck
+        widgets:
+          - type: obj
+            id: side_door_state_border
+            width: 100%
+            height: 100%
+            x: 0
+            y: 0
+            bg_opa: transparent
+            border_width: 2
+            border_color: 0x00B6FF
+            border_opa: 0
+            radius: 18
+            shadow_width: 0
+          - type: label
+            align: TOP_MID
+            y: 8
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text: ""
+          - type: label
+            align: BOTTOM_MID
+            y: -6
+            text_font: montserrat_12
+            text_color: 0xCCCCCC
+            text: "Side Deck"
+
+      # ── soffit_light — simple ─────────────────────────────────────────────
+      - type: obj
+        id: soffit_light_button_card
+        grid_cell_column_pos: 1
+        grid_cell_row_pos: 1
+        width: content
+        height: content
+        bg_color: 0x5A6173
+        border_width: 0
+        radius: 20
+        shadow_width: 0
+        pad_all: 8
+        on_short_click:
+          - homeassistant.service:
+              service: light.toggle
+              data:
+                entity_id: light.soffit_lights
+        widgets:
+          - type: obj
+            id: soffit_light_state_border
+            width: 100%
+            height: 100%
+            x: 0
+            y: 0
+            bg_opa: transparent
+            border_width: 2
+            border_color: 0x00B6FF
+            border_opa: 0
+            radius: 18
+            shadow_width: 0
+          - type: label
+            align: TOP_MID
+            y: 8
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text: ""
+          - type: label
+            align: BOTTOM_MID
+            y: -6
+            text_font: montserrat_12
+            text_color: 0xCCCCCC
+            text: "Soffit"
+
+      # ── flood_light — simple ──────────────────────────────────────────────
+      - type: obj
+        id: flood_light_button_card
+        grid_cell_column_pos: 0
+        grid_cell_row_pos: 2
+        width: content
+        height: content
+        bg_color: 0x5A6173
+        border_width: 0
+        radius: 20
+        shadow_width: 0
+        pad_all: 8
+        on_short_click:
+          - homeassistant.service:
+              service: light.toggle
+              data:
+                entity_id: light.house_front_floodlight
+        widgets:
+          - type: obj
+            id: flood_light_state_border
+            width: 100%
+            height: 100%
+            x: 0
+            y: 0
+            bg_opa: transparent
+            border_width: 2
+            border_color: 0x00B6FF
+            border_opa: 0
+            radius: 18
+            shadow_width: 0
+          - type: label
+            align: TOP_MID
+            y: 8
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text: ""
+          - type: label
+            align: BOTTOM_MID
+            y: -6
+            text_font: montserrat_12
+            text_color: 0xCCCCCC
+            text: "Flood"
+
+      # ── gazebo_light — simple ─────────────────────────────────────────────
+      - type: obj
+        id: gazebo_light_button_card
+        grid_cell_column_pos: 1
+        grid_cell_row_pos: 2
+        width: content
+        height: content
+        bg_color: 0x5A6173
+        border_width: 0
+        radius: 20
+        shadow_width: 0
+        pad_all: 8
+        on_short_click:
+          - homeassistant.service:
+              service: light.toggle
+              data:
+                entity_id: light.gazebo_lights
+        widgets:
+          - type: obj
+            id: gazebo_light_state_border
+            width: 100%
+            height: 100%
+            x: 0
+            y: 0
+            bg_opa: transparent
+            border_width: 2
+            border_color: 0x00B6FF
+            border_opa: 0
+            radius: 18
+            shadow_width: 0
+          - type: label
+            align: TOP_MID
+            y: 8
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text: ""
+          - type: label
+            align: BOTTOM_MID
+            y: -6
+            text_font: montserrat_12
+            text_color: 0xCCCCCC
+            text: "Gazebo"
+
+  # ── Footer ────────────────────────────────────────────────────────────────
+  - type: obj
+    x: 0
+    y: 420
+    width: 320
+    height: 60
+    bg_color: 0x33394A
+    border_width: 0
+    radius: 0
+    pad_all: 0
+    layout:
+      type: FLEX
+      flex_flow: ROW
+      flex_align_main: SPACE_EVENLY
+      flex_align_cross: CENTER
+      pad_all: 4
+    widgets:
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: bedroom
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: living_room
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: bathroom
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: kitchen
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: outdoor
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0x00B6FF
+            text: ""

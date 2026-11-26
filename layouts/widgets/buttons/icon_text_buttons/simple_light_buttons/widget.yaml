@@ -1,0 +1,57 @@
+# simple_light_buttons/widget.yaml
+# A button card for a light that has no brightness or colour control.
+# Short-press → toggle.  No long-press panel.
+#
+# For switch entities (e.g. switch.kitchen_table) the on_short_click must be
+# overridden at the include site to call switch.toggle instead of light.toggle.
+# That override is applied in kitchen.yaml by passing a custom on_short_click.
+#
+# Substitutions required:
+#   uid        — unique identifier (e.g. "bathroom_light")
+#   label      — display text
+#   entity_id  — HA entity (light.* or switch.*)
+
+type: obj
+id: ${uid}_button_card
+width: 100%
+height: 100%
+bg_color: 0x5A6173
+border_width: 0
+border_color: 0x00B6FF
+radius: 20
+shadow_width: 0
+pad_all: 8
+on_short_click:
+  - homeassistant.service:
+      service: light.toggle
+      data:
+        entity_id: ${entity_id}
+widgets:
+  - type: obj
+    id: ${uid}_state_border
+    width: 100%
+    height: 100%
+    x: 0
+    y: 0
+    bg_opa: transparent
+    border_width: 2
+    border_color: 0x00B6FF
+    border_opa: 0
+    radius: 18
+    shadow_width: 0
+
+  - type: label
+    id: ${uid}_icon
+    align: TOP_MID
+    y: 8
+    text_font: montserrat_28
+    text_color: 0xFFFFFF
+    text: ""   # light bulb icon
+
+  - type: label
+    id: ${uid}_label
+    align: BOTTOM_MID
+    y: -6
+    text_font: montserrat_12
+    text_color: 0xCCCCCC
+    text: "${label}"

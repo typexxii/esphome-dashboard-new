@@ -1,0 +1,156 @@
+# Outdoor sensors — climate + light state/attribute sensors.
+
+# ── Outdoor climate ───────────────────────────────────────────────────────────
+- platform: homeassistant
+  id: outdoor_temperature
+  entity_id: sensor.weather_station_outdoor_temperature
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: outdoor_temp_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.1f°C", x);
+            return std::string(buf);
+
+- platform: homeassistant
+  id: outdoor_humidity
+  entity_id: sensor.weather_station_humidity
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: outdoor_humidity_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.0f%%", x);
+            return std::string(buf);
+
+# ── front_door (light.front_door) — RGB ──────────────────────────────────────
+- platform: homeassistant
+  id: front_door_state_sensor
+  entity_id: light.front_door
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: front_door_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: front_door_brightness_sensor
+  entity_id: light.front_door
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: front_door_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: front_door_color_temp_sensor
+  entity_id: light.front_door
+  attribute: color_temp_kelvin
+  internal: true
+
+- platform: homeassistant
+  id: front_door_red_sensor
+  entity_id: light.front_door
+  attribute: rgb_color_r
+  internal: true
+
+- platform: homeassistant
+  id: front_door_green_sensor
+  entity_id: light.front_door
+  attribute: rgb_color_g
+  internal: true
+
+- platform: homeassistant
+  id: front_door_blue_sensor
+  entity_id: light.front_door
+  attribute: rgb_color_b
+  internal: true
+
+# ── back_door (light.back_deck) — RGB ────────────────────────────────────────
+- platform: homeassistant
+  id: back_door_state_sensor
+  entity_id: light.back_deck
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: back_door_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: back_door_brightness_sensor
+  entity_id: light.back_deck
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: back_door_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: back_door_color_temp_sensor
+  entity_id: light.back_deck
+  attribute: color_temp_kelvin
+  internal: true
+
+- platform: homeassistant
+  id: back_door_red_sensor
+  entity_id: light.back_deck
+  attribute: rgb_color_r
+  internal: true
+
+- platform: homeassistant
+  id: back_door_green_sensor
+  entity_id: light.back_deck
+  attribute: rgb_color_g
+  internal: true
+
+- platform: homeassistant
+  id: back_door_blue_sensor
+  entity_id: light.back_deck
+  attribute: rgb_color_b
+  internal: true
+
+# ── side_door (light.side_deck) — simple ─────────────────────────────────────
+- platform: homeassistant
+  id: side_door_state_sensor
+  entity_id: light.side_deck
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: side_door_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+# ── soffit_light (light.soffit_lights) — simple ──────────────────────────────
+- platform: homeassistant
+  id: soffit_light_state_sensor
+  entity_id: light.soffit_lights
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: soffit_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+# ── flood_light (light.house_front_floodlight) — simple ──────────────────────
+- platform: homeassistant
+  id: flood_light_state_sensor
+  entity_id: light.house_front_floodlight
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: flood_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+# ── gazebo_light (light.gazebo_lights) — simple ──────────────────────────────
+- platform: homeassistant
+  id: gazebo_light_state_sensor
+  entity_id: light.gazebo_lights
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: gazebo_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;

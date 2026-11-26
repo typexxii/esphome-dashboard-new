@@ -1,0 +1,40 @@
+# Header sensors — update the page title and climate labels for the active page.
+# This file is included by each page's sensor include, with substitutions for
+# the room name and sensor entity IDs.
+
+# Page title
+- platform: template
+  id: ${page_id}_header_title_sensor
+  lambda: 'return std::string("${page_title}");'
+  update_interval: never
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: header_title
+          text: !lambda return x;
+
+# Temperature label
+- platform: homeassistant
+  id: ${page_id}_header_temp
+  entity_id: ${temp_entity}
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: header_temp_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.1f°C", x);
+            return std::string(buf);
+
+# Humidity label
+- platform: homeassistant
+  id: ${page_id}_header_humidity
+  entity_id: ${humidity_entity}
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: header_humidity_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.0f%%", x);
+            return std::string(buf);

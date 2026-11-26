@@ -1,0 +1,15 @@
+# stateful_sensors.yaml — tracks the on/off state of an entity and updates the
+# button card's border highlight.
+# Substitutions required:
+#   uid        — must match the button card's uid
+#   entity_id  — HA entity to track (light.*, switch.*, fan.*, etc.)
+
+- platform: homeassistant
+  id: ${uid}_state_sensor
+  entity_id: ${entity_id}
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: ${uid}_state_border
+          border_opa: !lambda |-
+            return (x == "on") ? LV_OPA_100 : LV_OPA_0;

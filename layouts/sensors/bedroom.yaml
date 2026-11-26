@@ -1,0 +1,178 @@
+# Bedroom sensors — climate + all button state/attribute sensors.
+# FIX (Bug 3): brightness sensors treat value <= 1 as unknown → default 255.
+
+# ── Room climate ─────────────────────────────────────────────────────────────
+- platform: homeassistant
+  id: bedroom_temperature
+  entity_id: sensor.weather_station_temperature_2
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: bedroom_temp_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.1f°C", x);
+            return std::string(buf);
+
+- platform: homeassistant
+  id: bedroom_humidity
+  entity_id: sensor.weather_station_humidity_2
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: bedroom_humidity_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.0f%%", x);
+            return std::string(buf);
+
+# ── adrian_light (light.kajplats_e26_ws_globe_1100lm_2) — temp light ─────────
+- platform: homeassistant
+  id: adrian_light_state_sensor
+  entity_id: light.kajplats_e26_ws_globe_1100lm_2
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: adrian_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: adrian_light_brightness_sensor
+  entity_id: light.kajplats_e26_ws_globe_1100lm_2
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: adrian_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: adrian_light_color_temp_sensor
+  entity_id: light.kajplats_e26_ws_globe_1100lm_2
+  attribute: color_temp_kelvin
+  internal: true
+
+# ── zoe_light (light.kajplats_e26_ws_globe_1100lm) — temp light ──────────────
+- platform: homeassistant
+  id: zoe_light_state_sensor
+  entity_id: light.kajplats_e26_ws_globe_1100lm
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: zoe_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: zoe_light_brightness_sensor
+  entity_id: light.kajplats_e26_ws_globe_1100lm
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: zoe_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: zoe_light_color_temp_sensor
+  entity_id: light.kajplats_e26_ws_globe_1100lm
+  attribute: color_temp_kelvin
+  internal: true
+
+# ── wall_light (light.varmblixt_table_wall_lamp) — RGB light ─────────────────
+- platform: homeassistant
+  id: wall_light_state_sensor
+  entity_id: light.varmblixt_table_wall_lamp
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: wall_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: wall_light_brightness_sensor
+  entity_id: light.varmblixt_table_wall_lamp
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: wall_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: wall_light_color_temp_sensor
+  entity_id: light.varmblixt_table_wall_lamp
+  attribute: color_temp_kelvin
+  internal: true
+
+- platform: homeassistant
+  id: wall_light_red_sensor
+  entity_id: light.varmblixt_table_wall_lamp
+  attribute: rgb_color_r
+  internal: true
+
+- platform: homeassistant
+  id: wall_light_green_sensor
+  entity_id: light.varmblixt_table_wall_lamp
+  attribute: rgb_color_g
+  internal: true
+
+- platform: homeassistant
+  id: wall_light_blue_sensor
+  entity_id: light.varmblixt_table_wall_lamp
+  attribute: rgb_color_b
+  internal: true
+
+# ── fan_light (light.white_series_lightfan_module_light_1) — temp light ───────
+- platform: homeassistant
+  id: fan_light_state_sensor
+  entity_id: light.white_series_lightfan_module_light_1
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: fan_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: fan_light_brightness_sensor
+  entity_id: light.white_series_lightfan_module_light_1
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: fan_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: fan_light_color_temp_sensor
+  entity_id: light.white_series_lightfan_module_light_1
+  attribute: color_temp_kelvin
+  internal: true
+
+# ── bedroom_fan (fan.white_series_lightfan_module) ───────────────────────────
+- platform: homeassistant
+  id: bedroom_fan_state_sensor
+  entity_id: fan.white_series_lightfan_module
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: bedroom_fan_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: bedroom_fan_speed_sensor
+  entity_id: fan.white_series_lightfan_module
+  attribute: percentage
+  internal: true
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: bedroom_fan_speed_label
+          text: !lambda |-
+            if (std::isnan(x)) return std::string("");
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%d%%", (int)x);
+            return std::string(buf);

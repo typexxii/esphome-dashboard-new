@@ -1,0 +1,11 @@
+esphome:
+  name: bedroomdisplay
+  friendly_name: BedroomControler
+
+substitutions:
+  home_page: bedroom
+
+packages:
+  common: !include common.yaml
+  device: !include device.yaml
+  layout: !include layouts/main.yaml

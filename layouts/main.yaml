@@ -1,0 +1,48 @@
+globals: !include globals.yaml
+
+script: !include scripts.yaml
+
+# Font definitions (custom glyphs / icon fonts) — file managed separately
+font: !include fonts/fonts.yaml
+
+sensor: !include_dir_merge_list sensors/
+
+lvgl:
+  displays:
+    - main_display
+  touchscreens:
+    - main_touchscreen
+  theme: !include themes/main.yaml
+  default_font: montserrat_16
+  color_depth: 16
+  bg_color: 0x42495A
+  style_definitions:
+    - id: card_style
+      bg_color: 0x5A6173
+      radius: 20
+      border_width: 0
+      shadow_width: 0
+      pad_all: 10
+  top_layer:
+    widgets:
+      # Fullscreen blocker shown while display is off (prevents ghost touches)
+      - id: screen_off_blocker
+        type: obj
+        width: 320
+        height: 480
+        x: 0
+        y: 0
+        bg_color: 0x000000
+        bg_opa: cover
+        border_width: 0
+        radius: 0
+        hidden: false
+      - !include widgets/settings_panel/widget.yaml
+      - !include widgets/light_control_panel/widget.yaml
+      - !include widgets/temperature_light_control_panel/widget.yaml
+  pages:
+    - !include pages/bedroom.yaml
+    - !include pages/living_room.yaml
+    - !include pages/bathroom.yaml
+    - !include pages/kitchen.yaml
+    - !include pages/outdoor.yaml

@@ -1,0 +1,65 @@
+# Kitchen sensors — climate + light/switch state/attribute sensors.
+
+# ── Room climate ─────────────────────────────────────────────────────────────
+- platform: homeassistant
+  id: kitchen_temperature
+  entity_id: sensor.timmerflotte_temp_hmd_sensor_temperature_2
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: kitchen_temp_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.1f°C", x);
+            return std::string(buf);
+
+- platform: homeassistant
+  id: kitchen_humidity
+  entity_id: sensor.timmerflotte_temp_hmd_sensor_humidity_2
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: kitchen_humidity_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.0f%%", x);
+            return std::string(buf);
+
+# ── kitchen_light (light.kitchen) — temperature light ────────────────────────
+- platform: homeassistant
+  id: kitchen_light_state_sensor
+  entity_id: light.kitchen
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: kitchen_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: kitchen_light_brightness_sensor
+  entity_id: light.kitchen
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: kitchen_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: kitchen_light_color_temp_sensor
+  entity_id: light.kitchen
+  attribute: color_temp_kelvin
+  internal: true
+
+# ── table_light (switch.kitchen_table) ───────────────────────────────────────
+# This is a switch, not a light. The button widget's on_short_click calls
+# switch.toggle so this is just a state tracker for the border highlight.
+- platform: homeassistant
+  id: table_light_state_sensor
+  entity_id: switch.kitchen_table
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: table_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;

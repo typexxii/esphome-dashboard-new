@@ -1,0 +1,68 @@
+# Header widget — shows page title, temperature/humidity, wifi icon, settings button.
+# Included once per page. Each page sets its own temp/humidity label IDs via sensors.
+
+type: obj
+id: header_bar
+x: 0
+y: 0
+width: 320
+height: 60
+bg_color: 0x33394A
+border_width: 0
+radius: 0
+pad_all: 0
+widgets:
+  # Page title / room name (set by page include context)
+  - type: label
+    id: header_title
+    x: 12
+    y: 10
+    text_font: montserrat_20
+    text_color: 0xFFFFFF
+    text: ""   # filled in by each page's sensor
+
+  # Temperature reading
+  - type: label
+    id: header_temp_label
+    x: 12
+    y: 36
+    text_font: montserrat_14
+    text_color: 0xCCCCCC
+    text: "--°C"
+
+  # Humidity reading
+  - type: label
+    id: header_humidity_label
+    x: 80
+    y: 36
+    text_font: montserrat_14
+    text_color: 0xCCCCCC
+    text: "--%"
+
+  # WiFi icon (shown/hidden by wifi on_connect / on_disconnect)
+  - type: label
+    id: wifi_icon
+    x: 268
+    y: 10
+    text_font: montserrat_16
+    text: ""   # wifi glyph (Material Symbols / MDI)
+    text_color: 0x00B6FF
+
+  # Settings button
+  - type: button
+    id: settings_button
+    x: 282
+    y: 32
+    width: 30
+    height: 24
+    bg_color: 0x33394A
+    border_width: 0
+    shadow_width: 0
+    on_short_click:
+      - script.execute: show_settings
+    widgets:
+      - type: label
+        align: CENTER
+        text_font: montserrat_14
+        text: ""   # gear icon
+        text_color: 0xFFFFFF

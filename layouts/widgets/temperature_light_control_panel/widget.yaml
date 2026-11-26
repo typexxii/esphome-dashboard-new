@@ -1,0 +1,309 @@
+# Temperature light control panel — shown over all pages when a temperature-only
+# light button is long-pressed. Provides kelvin slider, brightness slider, and
+# preset buttons.
+
+type: obj
+id: temp_light_control_panel
+width: 320
+height: 480
+x: 0
+y: 0
+bg_color: 0x33394A
+bg_opa: cover
+border_width: 0
+radius: 0
+hidden: true
+widgets:
+  # ── Title row ─────────────────────────────────────────────────────────────
+  - type: label
+    id: temp_light_control_title
+    x: 16
+    y: 14
+    text: "Light Control"
+    text_font: montserrat_20
+    text_color: 0xFFFFFF
+
+  # Close button
+  - type: button
+    x: 272
+    y: 8
+    width: 36
+    height: 36
+    bg_color: 0x5A6173
+    border_width: 0
+    shadow_width: 0
+    radius: 18
+    on_short_click:
+      - script.execute: hide_temp_light_control
+    widgets:
+      - type: label
+        align: CENTER
+        text: "✕"
+        text_font: montserrat_16
+        text_color: 0xFFFFFF
+
+  # ── Colour temperature preview ────────────────────────────────────────────
+  - type: obj
+    id: temp_color_preview
+    x: 128
+    y: 56
+    width: 64
+    height: 64
+    radius: 32
+    bg_color: 0xFFB428
+    border_width: 2
+    border_color: 0x888888
+    shadow_width: 0
+
+  # Kelvin label
+  - type: label
+    id: temp_kelvin_label
+    align: TOP_MID
+    y: 128
+    text: "2700K"
+    text_font: montserrat_14
+    text_color: 0xCCCCCC
+
+  # ── Preset buttons ────────────────────────────────────────────────────────
+  - type: obj
+    x: 8
+    y: 150
+    width: 304
+    height: 44
+    bg_opa: transparent
+    border_width: 0
+    layout:
+      type: FLEX
+      flex_flow: ROW
+      flex_align_main: SPACE_EVENLY
+      flex_align_cross: CENTER
+    widgets:
+      - type: button
+        width: 44
+        height: 36
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 12
+        on_short_click:
+          - script.execute:
+              id: set_temp_preset
+              preset: "candle"
+        widgets:
+          - type: label
+            align: CENTER
+            text: "Cnd"
+            text_font: montserrat_12
+            text_color: 0xFFB428
+      - type: button
+        width: 44
+        height: 36
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 12
+        on_short_click:
+          - script.execute:
+              id: set_temp_preset
+              preset: "warm"
+        widgets:
+          - type: label
+            align: CENTER
+            text: "Wrm"
+            text_font: montserrat_12
+            text_color: 0xFFD066
+      - type: button
+        width: 44
+        height: 36
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 12
+        on_short_click:
+          - script.execute:
+              id: set_temp_preset
+              preset: "neutral"
+        widgets:
+          - type: label
+            align: CENTER
+            text: "Neu"
+            text_font: montserrat_12
+            text_color: 0xFFEEBB
+      - type: button
+        width: 44
+        height: 36
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 12
+        on_short_click:
+          - script.execute:
+              id: set_temp_preset
+              preset: "cool"
+        widgets:
+          - type: label
+            align: CENTER
+            text: "Cool"
+            text_font: montserrat_12
+            text_color: 0xCCDDFF
+      - type: button
+        width: 44
+        height: 36
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 12
+        on_short_click:
+          - script.execute:
+              id: set_temp_preset
+              preset: "daylight"
+        widgets:
+          - type: label
+            align: CENTER
+            text: "Day"
+            text_font: montserrat_12
+            text_color: 0xDDEEFF
+      - type: button
+        width: 44
+        height: 36
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 12
+        on_short_click:
+          - script.execute:
+              id: set_temp_preset
+              preset: "cool_daylight"
+        widgets:
+          - type: label
+            align: CENTER
+            text: "6.5K"
+            text_font: montserrat_12
+            text_color: 0xEEF4FF
+
+  # ── Colour temperature slider ─────────────────────────────────────────────
+  - type: obj
+    x: 8
+    y: 202
+    width: 304
+    height: 60
+    bg_color: 0x42495A
+    border_width: 0
+    radius: 16
+    shadow_width: 0
+    pad_all: 8
+    widgets:
+      - type: label
+        x: 0
+        y: 0
+        text: "Colour Temperature"
+        text_font: montserrat_12
+        text_color: 0xAAAAAA
+
+      - type: slider
+        id: temp_light_kelvin_slider
+        x: 0
+        y: 20
+        width: 288
+        height: 24
+        min_value: 2000
+        max_value: 6500
+        value: 2700
+        on_value:
+          then:
+            - script.execute:
+                id: update_light_color_temp
+                kelvin: !lambda return x;
+
+  # ── Brightness ────────────────────────────────────────────────────────────
+  - type: obj
+    x: 8
+    y: 272
+    width: 304
+    height: 60
+    bg_color: 0x42495A
+    border_width: 0
+    radius: 16
+    shadow_width: 0
+    pad_all: 8
+    widgets:
+      - type: label
+        x: 0
+        y: 0
+        text: "Brightness"
+        text_font: montserrat_12
+        text_color: 0xAAAAAA
+
+      - type: label
+        id: temp_light_brightness_value
+        x: 240
+        y: 0
+        text: "100%"
+        text_font: montserrat_12
+        text_color: 0xFFFFFF
+
+      - type: slider
+        id: temp_light_brightness_slider
+        x: 0
+        y: 20
+        width: 288
+        height: 24
+        min_value: 1
+        max_value: 255
+        value: 255
+        on_value:
+          then:
+            - script.execute:
+                id: update_temp_light_brightness
+                brightness: !lambda return x;
+
+  # ── On / Off ──────────────────────────────────────────────────────────────
+  - type: obj
+    x: 8
+    y: 342
+    width: 304
+    height: 44
+    bg_opa: transparent
+    border_width: 0
+    layout:
+      type: FLEX
+      flex_flow: ROW
+      flex_align_main: SPACE_EVENLY
+      flex_align_cross: CENTER
+    widgets:
+      - type: button
+        width: 130
+        height: 40
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 20
+        on_short_click:
+          - homeassistant.service:
+              service: light.turn_on
+              data_template:
+                entity_id: !lambda return id(current_temp_light_entity);
+        widgets:
+          - type: label
+            align: CENTER
+            text: "Turn On"
+            text_font: montserrat_14
+            text_color: 0x00B6FF
+      - type: button
+        width: 130
+        height: 40
+        bg_color: 0x5A6173
+        border_width: 0
+        shadow_width: 0
+        radius: 20
+        on_short_click:
+          - homeassistant.service:
+              service: light.turn_off
+              data_template:
+                entity_id: !lambda return id(current_temp_light_entity);
+        widgets:
+          - type: label
+            align: CENTER
+            text: "Turn Off"
+            text_font: montserrat_14
+            text_color: 0xFF6666

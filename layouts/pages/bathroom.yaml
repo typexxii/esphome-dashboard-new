@@ -1,0 +1,196 @@
+id: bathroom
+widgets:
+  # ── Header ────────────────────────────────────────────────────────────────
+  - type: obj
+    x: 0
+    y: 0
+    width: 320
+    height: 60
+    bg_color: 0x33394A
+    border_width: 0
+    radius: 0
+    pad_all: 0
+    widgets:
+      - type: label
+        x: 12
+        y: 8
+        text_font: montserrat_20
+        text_color: 0xFFFFFF
+        text: "Bathroom"
+      - type: label
+        id: bathroom_temp_label
+        x: 12
+        y: 36
+        text_font: montserrat_14
+        text_color: 0xCCCCCC
+        text: "--°C"
+      - type: label
+        id: bathroom_humidity_label
+        x: 80
+        y: 36
+        text_font: montserrat_14
+        text_color: 0xCCCCCC
+        text: "--%"
+      - type: button
+        x: 282
+        y: 32
+        width: 30
+        height: 24
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - script.execute: show_settings
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_14
+            text: ""
+            text_color: 0xFFFFFF
+
+  # ── Content grid ──────────────────────────────────────────────────────────
+  - type: obj
+    x: 8
+    y: 68
+    width: 304
+    height: 344
+    bg_opa: transparent
+    border_width: 0
+    pad_all: 0
+    layout:
+      type: GRID
+      grid_columns: [FR(1), FR(1)]
+      grid_rows: [FR(1)]
+      pad_row: 8
+      pad_column: 8
+    widgets:
+      # ── bathroom_light — simple ────────────────────────────────────────────
+      - type: obj
+        id: bathroom_light_button_card
+        grid_cell_column_pos: 0
+        grid_cell_row_pos: 0
+        width: content
+        height: content
+        bg_color: 0x5A6173
+        border_width: 0
+        radius: 20
+        shadow_width: 0
+        pad_all: 8
+        on_short_click:
+          - homeassistant.service:
+              service: light.toggle
+              data:
+                entity_id: light.bathroom
+        widgets:
+          - type: obj
+            id: bathroom_light_state_border
+            width: 100%
+            height: 100%
+            x: 0
+            y: 0
+            bg_opa: transparent
+            border_width: 2
+            border_color: 0x00B6FF
+            border_opa: 0
+            radius: 18
+            shadow_width: 0
+          - type: label
+            align: TOP_MID
+            y: 8
+            text_font: montserrat_28
+            text_color: 0xFFFFFF
+            text: ""
+          - type: label
+            align: BOTTOM_MID
+            y: -6
+            text_font: montserrat_12
+            text_color: 0xCCCCCC
+            text: "Bathroom"
+
+  # ── Footer ────────────────────────────────────────────────────────────────
+  - type: obj
+    x: 0
+    y: 420
+    width: 320
+    height: 60
+    bg_color: 0x33394A
+    border_width: 0
+    radius: 0
+    pad_all: 0
+    layout:
+      type: FLEX
+      flex_flow: ROW
+      flex_align_main: SPACE_EVENLY
+      flex_align_cross: CENTER
+      pad_all: 4
+    widgets:
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: bedroom
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: living_room
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: bathroom
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0x00B6FF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: kitchen
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""
+      - type: button
+        width: 52
+        height: 52
+        bg_color: 0x33394A
+        border_width: 0
+        shadow_width: 0
+        on_short_click:
+          - lvgl.page.show: outdoor
+        widgets:
+          - type: label
+            align: CENTER
+            text_font: montserrat_16
+            text_color: 0xFFFFFF
+            text: ""

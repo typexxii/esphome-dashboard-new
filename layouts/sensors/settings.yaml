@@ -1,0 +1,20 @@
+# Settings sensors — brightness slider sync on boot.
+#
+# The delay: 500ms before syncing the brightness slider is a workaround for
+# LVGL not being fully initialised at priority -100 boot time. The one-shot
+# lambda guard ensures we only run once even if the interval fires again.
+#
+# Note: this file is included via !include_dir_merge_list sensors/ so it must
+# be a YAML list at the top level.  The interval is part of the esphome
+# component, not a sensor, so we use a template sensor whose on_value triggers
+# the sync, combined with a boot-time script invocation.
+# The actual slider sync is performed in a script called from device.yaml's
+# on_boot at priority -200 (after LVGL is ready).  This file only contains
+# the HA sensor entries required by the sensor merge list.
+
+# Placeholder sensor so the file is a valid non-empty list.
+- platform: template
+  id: settings_placeholder
+  lambda: 'return 0.0f;'
+  update_interval: never
+  internal: true

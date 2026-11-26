@@ -1,0 +1,20 @@
+# fan_buttons/sensors.yaml
+# Tracks on/off state and percentage/speed for a fan entity.
+# Substitutions required:
+#   uid        — must match widget uid
+#   entity_id  — HA fan entity
+
+- platform: homeassistant
+  id: ${uid}_speed_sensor
+  entity_id: ${entity_id}
+  attribute: percentage
+  internal: true
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: ${uid}_speed_label
+          text: !lambda |-
+            if (std::isnan(x)) return std::string("");
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%d%%", (int)x);
+            return std::string(buf);

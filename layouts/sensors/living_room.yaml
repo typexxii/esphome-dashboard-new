@@ -1,0 +1,208 @@
+# Living room sensors — climate + all button state/attribute sensors.
+
+# ── Room climate ─────────────────────────────────────────────────────────────
+- platform: homeassistant
+  id: living_room_temperature
+  entity_id: sensor.weather_station_indoor_temperature
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: living_room_temp_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.1f°C", x);
+            return std::string(buf);
+
+- platform: homeassistant
+  id: living_room_humidity
+  entity_id: sensor.weather_station_indoor_humidity
+  on_value:
+    then:
+      - lvgl.label.update:
+          id: living_room_humidity_label
+          text: !lambda |-
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.0f%%", x);
+            return std::string(buf);
+
+# ── sideboard_light (light.sideboard) — RGB ───────────────────────────────────
+- platform: homeassistant
+  id: sideboard_light_state_sensor
+  entity_id: light.sideboard
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: sideboard_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: sideboard_light_brightness_sensor
+  entity_id: light.sideboard
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: sideboard_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: sideboard_light_color_temp_sensor
+  entity_id: light.sideboard
+  attribute: color_temp_kelvin
+  internal: true
+
+- platform: homeassistant
+  id: sideboard_light_red_sensor
+  entity_id: light.sideboard
+  attribute: rgb_color_r
+  internal: true
+
+- platform: homeassistant
+  id: sideboard_light_green_sensor
+  entity_id: light.sideboard
+  attribute: rgb_color_g
+  internal: true
+
+- platform: homeassistant
+  id: sideboard_light_blue_sensor
+  entity_id: light.sideboard
+  attribute: rgb_color_b
+  internal: true
+
+# ── tripod_light (light.hue_ambiance_lamp_1) — temp ──────────────────────────
+- platform: homeassistant
+  id: tripod_light_state_sensor
+  entity_id: light.hue_ambiance_lamp_1
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: tripod_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: tripod_light_brightness_sensor
+  entity_id: light.hue_ambiance_lamp_1
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: tripod_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: tripod_light_color_temp_sensor
+  entity_id: light.hue_ambiance_lamp_1
+  attribute: color_temp_kelvin
+  internal: true
+
+# ── corner_light (light.corner_lamp) — simple ────────────────────────────────
+- platform: homeassistant
+  id: corner_light_state_sensor
+  entity_id: light.corner_lamp
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: corner_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+# ── fireplace_light (light.fireplace_2) — RGB ────────────────────────────────
+- platform: homeassistant
+  id: fireplace_light_state_sensor
+  entity_id: light.fireplace_2
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: fireplace_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: fireplace_light_brightness_sensor
+  entity_id: light.fireplace_2
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: fireplace_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: fireplace_light_color_temp_sensor
+  entity_id: light.fireplace_2
+  attribute: color_temp_kelvin
+  internal: true
+
+- platform: homeassistant
+  id: fireplace_light_red_sensor
+  entity_id: light.fireplace_2
+  attribute: rgb_color_r
+  internal: true
+
+- platform: homeassistant
+  id: fireplace_light_green_sensor
+  entity_id: light.fireplace_2
+  attribute: rgb_color_g
+  internal: true
+
+- platform: homeassistant
+  id: fireplace_light_blue_sensor
+  entity_id: light.fireplace_2
+  attribute: rgb_color_b
+  internal: true
+
+# ── accent_light (light.lounge_accents) — RGB ────────────────────────────────
+- platform: homeassistant
+  id: accent_light_state_sensor
+  entity_id: light.lounge_accents
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: accent_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;
+
+- platform: homeassistant
+  id: accent_light_brightness_sensor
+  entity_id: light.lounge_accents
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: accent_light_brightness_arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: accent_light_color_temp_sensor
+  entity_id: light.lounge_accents
+  attribute: color_temp_kelvin
+  internal: true
+
+- platform: homeassistant
+  id: accent_light_red_sensor
+  entity_id: light.lounge_accents
+  attribute: rgb_color_r
+  internal: true
+
+- platform: homeassistant
+  id: accent_light_green_sensor
+  entity_id: light.lounge_accents
+  attribute: rgb_color_g
+  internal: true
+
+- platform: homeassistant
+  id: accent_light_blue_sensor
+  entity_id: light.lounge_accents
+  attribute: rgb_color_b
+  internal: true
+
+# ── hall_light (light.fireplace) — simple ────────────────────────────────────
+- platform: homeassistant
+  id: hall_light_state_sensor
+  entity_id: light.fireplace
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: hall_light_state_border
+          border_opa: !lambda return (x == "on") ? LV_OPA_100 : LV_OPA_0;

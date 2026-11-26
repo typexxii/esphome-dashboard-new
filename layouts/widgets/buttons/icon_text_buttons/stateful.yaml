@@ -1,0 +1,49 @@
+# stateful.yaml — base template for all icon+text buttons that track on/off state.
+# Included by specific button type widgets (simple_light_buttons, rgb_light_buttons, etc.)
+# Substitutions required:
+#   uid        — unique identifier for this button instance (e.g. "bedroom_fan")
+#   label      — display text shown below the icon
+#   entity_id  — HA entity ID (not used directly here; used by sensor includes)
+
+type: obj
+id: ${uid}_button_card
+width: 100%
+height: 100%
+bg_color: 0x5A6173
+border_width: 0
+border_color: 0x00B6FF
+radius: 20
+shadow_width: 0
+pad_all: 8
+widgets:
+  # State indicator border (highlighted when entity is on)
+  - type: obj
+    id: ${uid}_state_border
+    width: 100%
+    height: 100%
+    x: 0
+    y: 0
+    bg_opa: transparent
+    border_width: 2
+    border_color: 0x00B6FF
+    border_opa: 0
+    radius: 18
+    shadow_width: 0
+
+  # Icon (top-centre)
+  - type: label
+    id: ${uid}_icon
+    align: TOP_MID
+    y: 8
+    text_font: montserrat_28
+    text_color: 0xFFFFFF
+    text: ""   # overridden by specific widget
+
+  # Label (bottom-centre)
+  - type: label
+    id: ${uid}_label
+    align: BOTTOM_MID
+    y: -6
+    text_font: montserrat_12
+    text_color: 0xCCCCCC
+    text: "${label}"

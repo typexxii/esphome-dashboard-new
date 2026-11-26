@@ -1,0 +1,32 @@
+# rgb_light_buttons/sensors.yaml
+# Subscribes to the rgb_color R, G, B channel attributes of an RGB light.
+# ESPHome's homeassistant sensor platform reads named attributes as floats.
+# HA exposes rgb_color as a list; individual channel attributes are accessed
+# via the sub-keys "rgb_color_r", "rgb_color_g", "rgb_color_b" which are
+# provided by the ESPHome homeassistant integration when the entity has
+# the rgb_color attribute (they map to list index 0, 1, 2 respectively).
+#
+# If your HA entity does not expose these sub-keys, add a template sensor in
+# HA to split them, or the long-press will fall back to defaults (255,255,255).
+#
+# Substitutions required:
+#   uid        — must match widget uid
+#   entity_id  — HA light entity
+
+- platform: homeassistant
+  id: ${uid}_red_sensor
+  entity_id: ${entity_id}
+  attribute: rgb_color_r
+  internal: true
+
+- platform: homeassistant
+  id: ${uid}_green_sensor
+  entity_id: ${entity_id}
+  attribute: rgb_color_g
+  internal: true
+
+- platform: homeassistant
+  id: ${uid}_blue_sensor
+  entity_id: ${entity_id}
+  attribute: rgb_color_b
+  internal: true

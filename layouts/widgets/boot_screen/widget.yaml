@@ -1,0 +1,30 @@
+# Boot screen overlay — shown while the device is initialising.
+# Hidden by boot_screen/sensors.yaml once HA is connected.
+
+type: obj
+id: boot_screen
+width: 320
+height: 480
+x: 0
+y: 0
+bg_color: 0x42495A
+bg_opa: cover
+border_width: 0
+radius: 0
+widgets:
+  - type: spinner
+    id: boot_spinner
+    align: CENTER
+    y: -30
+    width: 60
+    height: 60
+    spin_time: 1000ms
+    arc_length: 60
+
+  - type: label
+    id: boot_label
+    align: CENTER
+    y: 50
+    text: "Connecting..."
+    text_color: 0xFFFFFF
+    text_font: montserrat_16

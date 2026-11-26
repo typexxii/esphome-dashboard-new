@@ -1,0 +1,10 @@
+# Boot screen sensors — hides the boot overlay once HA is connected and
+# at least one sensor value has arrived.
+
+- platform: homeassistant
+  id: boot_ha_connected_sensor
+  entity_id: sensor.dummy_text_sensor
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.hide: boot_screen

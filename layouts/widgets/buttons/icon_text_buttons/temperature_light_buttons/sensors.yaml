@@ -1,0 +1,24 @@
+# temperature_light_buttons/sensors.yaml
+# Tracks brightness and color_temp_kelvin attributes for a temperature light.
+# Brightness arc on the button card is updated on change.
+# Substitutions required:
+#   uid        — must match widget uid
+#   entity_id  — HA light entity
+
+- platform: homeassistant
+  id: ${uid}_brightness_sensor
+  entity_id: ${entity_id}
+  attribute: brightness
+  internal: true
+  on_value:
+    then:
+      - lvgl.widget.update:
+          id: ${uid}_brightness_arc
+          # FIX (Bug 3): brightness <= 1 treated as unknown → show full arc
+          value: !lambda return (std::isnan(x) || x <= 1) ? 255 : (int)x;
+
+- platform: homeassistant
+  id: ${uid}_color_temp_sensor
+  entity_id: ${entity_id}
+  attribute: color_temp_kelvin
+  internal: true

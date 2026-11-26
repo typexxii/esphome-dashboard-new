@@ -1,0 +1,465 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# KELVIN → RGB COLOUR FORMULA (used in multiple scripts below)
+# ─────────────────────────────────────────────────────────────────────────
+# Maps colour temperature (2000 K – 6500 K) to an approximate warm-to-cool
+# RGB gradient:
+#
+#   t = (kelvin - 2000) / (6500 - 2000)   // 0.0 = warmest, 1.0 = coolest
+#   r = lerp(255, 201, t)
+#   g = lerp(147, 226, t)
+#   b = lerp( 41, 255, t)
+#
+# Clamp t to [0, 1] before use.
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ── Display control ───────────────────────────────────────────────────────────
+
+- id: go_home
+  then:
+    - lvgl.page.show: bedroom
+
+- id: turn_off_display
+  then:
+    - globals.set:
+        id: display_on
+        value: 'false'
+    - light.turn_off: backlight
+    - lvgl.widget.show: screen_off_blocker
+
+- id: turn_on_display
+  then:
+    - globals.set:
+        id: display_on
+        value: 'true'
+    - light.turn_on: backlight
+    - lvgl.widget.hide: screen_off_blocker
+    - lvgl.resume:
+    - script.execute: go_home
+
+# ── Settings panel ────────────────────────────────────────────────────────────
+
+- id: show_settings
+  then:
+    - lvgl.widget.show: settings_panel
+
+- id: hide_settings
+  then:
+    - lvgl.widget.hide: settings_panel
+
+- id: toggle_auto_off
+  then:
+    - lambda: |-
+        id(auto_off_enabled) = !id(auto_off_enabled);
+    - if:
+        condition:
+          lambda: 'return id(auto_off_enabled);'
+        then:
+          - lvgl.widget.show: auto_off_checked
+          - lvgl.widget.hide: auto_off_unchecked
+        else:
+          - lvgl.widget.hide: auto_off_checked
+          - lvgl.widget.show: auto_off_unchecked
+
+# ── RGB / full-colour light control panel ─────────────────────────────────────
+
+- id: show_light_control
+  # FIX (Bug 2): Added kelvin parameter so white-mode lights open with the
+  # correct colour temperature instead of reading stale current_light_kelvin.
+  parameters:
+    light_entity: string
+    light_uid: string
+    red: int
+    green: int
+    blue: int
+    brightness: int
+    kelvin: int
+  then:
+    - globals.set:
+        id: current_light_entity
+        value: !lambda return light_entity;
+    - globals.set:
+        id: current_light_brightness
+        value: !lambda return brightness;
+    # Set kelvin first so white-mode branch reads the correct value
+    - globals.set:
+        id: current_light_kelvin
+        value: !lambda return kelvin;
+    - lambda: |-
+        // ── Brightness slider ──────────────────────────────────────────────
+        lv_slider_set_value(id(light_brightness_slider), brightness, LV_ANIM_OFF);
+        char buf[8];
+        snprintf(buf, sizeof(buf), "%d%%", (brightness * 100) / 255);
+        lv_label_set_text(id(light_brightness_value), buf);
+
+        // ── Determine colour mode via HSV conversion ───────────────────────
+        float r = red / 255.0f, g = green / 255.0f, b = blue / 255.0f;
+        float cmax = std::max({r, g, b});
+        float cmin = std::min({r, g, b});
+        float delta = cmax - cmin;
+
+        int h = 0, s = 0;
+        if (delta > 0.001f) {
+          if (cmax == r)      h = (int)(60 * fmod((g - b) / delta, 6));
+          else if (cmax == g) h = (int)(60 * ((b - r) / delta + 2));
+          else                h = (int)(60 * ((r - g) / delta + 4));
+          if (h < 0) h += 360;
+          s = (int)((delta / cmax) * 100);
+        }
+
+        if (s < 10) {
+          // ── White / colour-temperature mode ───────────────────────────
+          id(current_light_mode) = std::string("white");
+          lv_obj_add_flag(id(light_hue_card), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_clear_flag(id(light_kelvin_card), LV_OBJ_FLAG_HIDDEN);
+
+          int k = kelvin;  // use the parameter, never stale global
+          char kbuf[12];
+          snprintf(kbuf, sizeof(kbuf), "%dK", k);
+          lv_label_set_text(id(light_color_label), kbuf);
+
+          // Kelvin → RGB preview (see formula at top of file)
+          float t = (float)(k - 2000) / (6500 - 2000);
+          if (t < 0.0f) t = 0.0f;
+          if (t > 1.0f) t = 1.0f;
+          int pr = (int)(255 + t * (201 - 255));
+          int pg = (int)(147 + t * (226 - 147));
+          int pb = (int)( 41 + t * (255 -  41));
+          uint32_t pcolor = ((uint32_t)pr << 16) | ((uint32_t)pg << 8) | (uint32_t)pb;
+          lv_obj_set_style_bg_color(id(light_color_preview), lv_color_hex(pcolor), LV_PART_MAIN);
+
+          lv_slider_set_value(id(light_kelvin_slider), k, LV_ANIM_OFF);
+          lv_obj_set_style_bg_color(id(light_kelvin_slider), lv_color_hex(pcolor), LV_PART_INDICATOR);
+        } else {
+          // ── Colour / hue mode ──────────────────────────────────────────
+          id(current_light_mode) = std::string("colour");
+          id(current_light_hue) = h;
+          id(current_light_saturation) = s;
+          lv_obj_clear_flag(id(light_hue_card), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_add_flag(id(light_kelvin_card), LV_OBJ_FLAG_HIDDEN);
+          lv_slider_set_value(id(light_hue_arc), h, LV_ANIM_OFF);
+          lv_slider_set_value(id(light_saturation_slider), s, LV_ANIM_OFF);
+          lv_label_set_text(id(light_color_label), "Colour");
+          uint32_t color = ((uint32_t)red << 16) | ((uint32_t)green << 8) | (uint32_t)blue;
+          lv_obj_set_style_bg_color(id(light_color_preview), lv_color_hex(color), LV_PART_MAIN);
+        }
+    - lvgl.label.update:
+        id: light_control_title
+        text: !lambda |-
+          if (light_uid == "stylage_light") return "Stylage";
+          return "Light Control";
+    - lvgl.widget.show: light_control_panel
+
+- id: hide_light_control
+  then:
+    - lvgl.widget.hide: light_control_panel
+
+- id: update_light_brightness
+  parameters:
+    brightness: int
+  then:
+    - globals.set:
+        id: current_light_brightness
+        value: !lambda return brightness;
+    - lvgl.label.update:
+        id: light_brightness_value
+        text: !lambda |-
+          char buf[8];
+          snprintf(buf, sizeof(buf), "%d%%", (brightness * 100) / 255);
+          return std::string(buf);
+    - lambda: |-
+        // Update colour preview to reflect new brightness
+        int h = id(current_light_hue);
+        int s = id(current_light_saturation);
+        int v = brightness * 100 / 255;
+        float hf = h / 60.0f;
+        int hi = (int)hf % 6;
+        float f = hf - (int)hf;
+        float sf = s / 100.0f;
+        float vf = v / 100.0f;
+        float p = vf * (1 - sf);
+        float q = vf * (1 - f * sf);
+        float t = vf * (1 - (1 - f) * sf);
+        float r, g, b;
+        switch(hi) {
+          case 0: r = vf; g = t;  b = p;  break;
+          case 1: r = q;  g = vf; b = p;  break;
+          case 2: r = p;  g = vf; b = t;  break;
+          case 3: r = p;  g = q;  b = vf; break;
+          case 4: r = t;  g = p;  b = vf; break;
+          default: r = vf; g = p; b = q;  break;
+        }
+        uint32_t color = ((int)(r * 255) << 16) | ((int)(g * 255) << 8) | (int)(b * 255);
+        lv_obj_set_style_bg_color(id(light_color_preview), lv_color_hex(color), LV_PART_MAIN);
+    - homeassistant.service:
+        service: light.turn_on
+        data_template:
+          entity_id: !lambda return id(current_light_entity);
+          brightness: !lambda return std::to_string(id(current_light_brightness));
+
+- id: update_light_color
+  parameters:
+    hue: int
+  then:
+    - globals.set:
+        id: current_light_hue
+        value: !lambda return hue;
+    - script.execute:
+        id: apply_light_hs_color
+
+- id: update_light_saturation
+  parameters:
+    saturation: int
+  then:
+    - globals.set:
+        id: current_light_saturation
+        value: !lambda return saturation;
+    - script.execute:
+        id: apply_light_hs_color
+
+- id: apply_light_hs_color
+  then:
+    - lambda: |-
+        int h = id(current_light_hue);
+        int s = id(current_light_saturation);
+        int v = id(current_light_brightness) * 100 / 255;
+        float hf = h / 60.0f;
+        int hi = (int)hf % 6;
+        float f = hf - (int)hf;
+        float sf = s / 100.0f;
+        float vf = v / 100.0f;
+        float p = vf * (1 - sf);
+        float q = vf * (1 - f * sf);
+        float t = vf * (1 - (1 - f) * sf);
+        float r, g, b;
+        switch(hi) {
+          case 0: r = vf; g = t;  b = p;  break;
+          case 1: r = q;  g = vf; b = p;  break;
+          case 2: r = p;  g = vf; b = t;  break;
+          case 3: r = p;  g = q;  b = vf; break;
+          case 4: r = t;  g = p;  b = vf; break;
+          default: r = vf; g = p; b = q;  break;
+        }
+        // Update colour preview with current H+S+V
+        uint32_t color = ((int)(r * 255) << 16) | ((int)(g * 255) << 8) | (int)(b * 255);
+        lv_obj_set_style_bg_color(id(light_color_preview), lv_color_hex(color), LV_PART_MAIN);
+
+        // Update hue arc indicator colour (full saturation at current hue)
+        float hf2 = h / 60.0f;
+        int hi2 = (int)hf2 % 6;
+        float f2 = hf2 - (int)hf2;
+        float r2, g2, b2;
+        switch(hi2) {
+          case 0: r2 = 1.0f;      g2 = f2;        b2 = 0;         break;
+          case 1: r2 = 1.0f - f2; g2 = 1.0f;      b2 = 0;         break;
+          case 2: r2 = 0;         g2 = 1.0f;      b2 = f2;        break;
+          case 3: r2 = 0;         g2 = 1.0f - f2; b2 = 1.0f;      break;
+          case 4: r2 = f2;        g2 = 0;         b2 = 1.0f;      break;
+          default: r2 = 1.0f;     g2 = 0;         b2 = 1.0f - f2; break;
+        }
+        uint32_t arc_color = ((int)(r2 * 255) << 16) | ((int)(g2 * 255) << 8) | (int)(b2 * 255);
+        lv_obj_set_style_bg_color(id(light_hue_arc), lv_color_hex(arc_color), LV_PART_INDICATOR);
+    - homeassistant.service:
+        service: light.turn_on
+        data_template:
+          entity_id: !lambda return id(current_light_entity);
+          hs_color: !lambda |-
+            return "[" + std::to_string(id(current_light_hue)) + ", " +
+                   std::to_string(id(current_light_saturation)) + "]";
+
+- id: set_light_preset
+  parameters:
+    preset: string
+  then:
+    - lambda: |-
+        if (preset == "white") {
+          id(current_light_mode) = std::string("white");
+          lv_obj_add_flag(id(light_hue_card), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_clear_flag(id(light_kelvin_card), LV_OBJ_FLAG_HIDDEN);
+
+          int k = id(current_light_kelvin);
+          char buf[12];
+          snprintf(buf, sizeof(buf), "%dK", k);
+          lv_label_set_text(id(light_color_label), buf);
+
+          // Kelvin → RGB (see formula at top of file)
+          float t = (float)(k - 2000) / (6500 - 2000);
+          if (t < 0.0f) t = 0.0f;
+          if (t > 1.0f) t = 1.0f;
+          int r = (int)(255 + t * (201 - 255));
+          int g = (int)(147 + t * (226 - 147));
+          int b = (int)( 41 + t * (255 -  41));
+          uint32_t color = ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
+          lv_obj_set_style_bg_color(id(light_color_preview), lv_color_hex(color), LV_PART_MAIN);
+          lv_obj_set_style_bg_color(id(light_kelvin_slider), lv_color_hex(color), LV_PART_INDICATOR);
+        } else {
+          id(current_light_mode) = std::string("colour");
+          lv_obj_clear_flag(id(light_hue_card), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_add_flag(id(light_kelvin_card), LV_OBJ_FLAG_HIDDEN);
+          lv_label_set_text(id(light_color_label), "Colour");
+
+          int h = 30, s = 100;
+          if (preset == "warm")        { h = 30;  s = 80;  }
+          else if (preset == "red")    { h = 0;   s = 100; }
+          else if (preset == "green")  { h = 120; s = 100; }
+          else if (preset == "blue")   { h = 220; s = 100; }
+          else if (preset == "purple") { h = 280; s = 100; }
+          id(current_light_hue) = h;
+          id(current_light_saturation) = s;
+          lv_slider_set_value(id(light_hue_arc), h, LV_ANIM_OFF);
+          lv_slider_set_value(id(light_saturation_slider), s, LV_ANIM_ON);
+        }
+    - if:
+        condition:
+          lambda: 'return id(current_light_mode) == std::string("white");'
+        then:
+          - homeassistant.service:
+              service: light.turn_on
+              data_template:
+                entity_id: !lambda return id(current_light_entity);
+                color_temp_kelvin: !lambda return std::to_string(id(current_light_kelvin));
+        else:
+          - script.execute:
+              id: apply_light_hs_color
+
+- id: update_light_kelvin
+  parameters:
+    kelvin: int
+  then:
+    - globals.set:
+        id: current_light_kelvin
+        value: !lambda return kelvin;
+    - lambda: |-
+        char buf[12];
+        snprintf(buf, sizeof(buf), "%dK", kelvin);
+        lv_label_set_text(id(light_color_label), buf);
+
+        // Kelvin → RGB (see formula at top of file)
+        float t = (float)(kelvin - 2000) / (6500 - 2000);
+        if (t < 0.0f) t = 0.0f;
+        if (t > 1.0f) t = 1.0f;
+        int r = (int)(255 + t * (201 - 255));
+        int g = (int)(147 + t * (226 - 147));
+        int b = (int)( 41 + t * (255 -  41));
+        uint32_t color = ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
+        lv_obj_set_style_bg_color(id(light_color_preview), lv_color_hex(color), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(id(light_kelvin_slider), lv_color_hex(color), LV_PART_INDICATOR);
+    - homeassistant.service:
+        service: light.turn_on
+        data_template:
+          entity_id: !lambda return id(current_light_entity);
+          color_temp_kelvin: !lambda return std::to_string(id(current_light_kelvin));
+
+# ── Temperature-only light control panel ─────────────────────────────────────
+
+- id: show_temp_light_control
+  parameters:
+    light_entity: string
+    light_uid: string
+    kelvin: int
+    brightness: int
+  then:
+    - globals.set:
+        id: current_temp_light_entity
+        value: !lambda return light_entity;
+    - globals.set:
+        id: current_temp_light_kelvin
+        value: !lambda return kelvin;
+    - globals.set:
+        id: current_temp_light_brightness
+        value: !lambda return brightness;
+    - lambda: |-
+        // Kelvin slider + label
+        lv_slider_set_value(id(temp_light_kelvin_slider), kelvin, LV_ANIM_OFF);
+        char kbuf[12];
+        snprintf(kbuf, sizeof(kbuf), "%dK", kelvin);
+        lv_label_set_text(id(temp_kelvin_label), kbuf);
+
+        // Kelvin → RGB preview (see formula at top of file)
+        float t = (float)(kelvin - 2000) / (6500 - 2000);
+        if (t < 0.0f) t = 0.0f;
+        if (t > 1.0f) t = 1.0f;
+        int r = (int)(255 + t * (201 - 255));
+        int g = (int)(147 + t * (226 - 147));
+        int b = (int)( 41 + t * (255 -  41));
+        uint32_t color = ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
+        lv_obj_set_style_bg_color(id(temp_color_preview), lv_color_hex(color), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(id(temp_light_kelvin_slider), lv_color_hex(color), LV_PART_INDICATOR);
+
+        // Brightness slider + label
+        lv_slider_set_value(id(temp_light_brightness_slider), brightness, LV_ANIM_OFF);
+        char bbuf[8];
+        snprintf(bbuf, sizeof(bbuf), "%d%%", (brightness * 100) / 255);
+        lv_label_set_text(id(temp_light_brightness_value), bbuf);
+    - lvgl.label.update:
+        id: temp_light_control_title
+        text: "Light Control"
+    - lvgl.widget.show: temp_light_control_panel
+
+- id: hide_temp_light_control
+  then:
+    - lvgl.widget.hide: temp_light_control_panel
+
+- id: update_light_color_temp
+  parameters:
+    kelvin: int
+  then:
+    - globals.set:
+        id: current_temp_light_kelvin
+        value: !lambda return kelvin;
+    - lambda: |-
+        char buf[12];
+        snprintf(buf, sizeof(buf), "%dK", kelvin);
+        lv_label_set_text(id(temp_kelvin_label), buf);
+
+        // Kelvin → RGB (see formula at top of file)
+        float t = (float)(kelvin - 2000) / (6500 - 2000);
+        if (t < 0.0f) t = 0.0f;
+        if (t > 1.0f) t = 1.0f;
+        int r = (int)(255 + t * (201 - 255));
+        int g = (int)(147 + t * (226 - 147));
+        int b = (int)( 41 + t * (255 -  41));
+        uint32_t preview_color = ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
+        lv_obj_set_style_bg_color(id(temp_color_preview), lv_color_hex(preview_color), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(id(temp_light_kelvin_slider), lv_color_hex(preview_color), LV_PART_INDICATOR);
+    - homeassistant.service:
+        service: light.turn_on
+        data_template:
+          entity_id: !lambda return id(current_temp_light_entity);
+          color_temp_kelvin: !lambda return std::to_string(id(current_temp_light_kelvin));
+
+- id: update_temp_light_brightness
+  parameters:
+    brightness: int
+  then:
+    - globals.set:
+        id: current_temp_light_brightness
+        value: !lambda return brightness;
+    - lvgl.label.update:
+        id: temp_light_brightness_value
+        text: !lambda |-
+          char buf[8];
+          snprintf(buf, sizeof(buf), "%d%%", (brightness * 100) / 255);
+          return std::string(buf);
+    - homeassistant.service:
+        service: light.turn_on
+        data_template:
+          entity_id: !lambda return id(current_temp_light_entity);
+          brightness: !lambda return std::to_string(id(current_temp_light_brightness));
+
+- id: set_temp_preset
+  parameters:
+    preset: string
+  then:
+    - lambda: |-
+        int k = 2700;
+        if (preset == "candle")             k = 2200;
+        else if (preset == "warm")          k = 2700;
+        else if (preset == "neutral")       k = 3500;
+        else if (preset == "cool")          k = 4500;
+        else if (preset == "daylight")      k = 5500;
+        else if (preset == "cool_daylight") k = 6500;
+        id(current_temp_light_kelvin) = k;
+        lv_slider_set_value(id(temp_light_kelvin_slider), k, LV_ANIM_ON);
+    - script.execute:
+        id: update_light_color_temp
+        kelvin: !lambda return id(current_temp_light_kelvin);

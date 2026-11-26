@@ -1,0 +1,93 @@
+# Footer widget — navigation tabs at the bottom of every page.
+
+type: obj
+id: footer_bar
+x: 0
+y: 420
+width: 320
+height: 60
+bg_color: 0x33394A
+border_width: 0
+radius: 0
+pad_all: 0
+layout:
+  type: FLEX
+  flex_flow: ROW
+  flex_align_main: SPACE_EVENLY
+  flex_align_cross: CENTER
+  pad_all: 4
+widgets:
+  - type: button
+    width: 52
+    height: 52
+    bg_color: 0x33394A
+    border_width: 0
+    shadow_width: 0
+    on_short_click:
+      - lvgl.page.show: bedroom
+    widgets:
+      - type: label
+        align: CENTER
+        text_font: montserrat_16
+        text_color: 0xFFFFFF
+        text: ""   # bed icon
+
+  - type: button
+    width: 52
+    height: 52
+    bg_color: 0x33394A
+    border_width: 0
+    shadow_width: 0
+    on_short_click:
+      - lvgl.page.show: living_room
+    widgets:
+      - type: label
+        align: CENTER
+        text_font: montserrat_16
+        text_color: 0xFFFFFF
+        text: ""   # couch icon
+
+  - type: button
+    width: 52
+    height: 52
+    bg_color: 0x33394A
+    border_width: 0
+    shadow_width: 0
+    on_short_click:
+      - lvgl.page.show: bathroom
+    widgets:
+      - type: label
+        align: CENTER
+        text_font: montserrat_16
+        text_color: 0xFFFFFF
+        text: ""   # shower icon
+
+  - type: button
+    width: 52
+    height: 52
+    bg_color: 0x33394A
+    border_width: 0
+    shadow_width: 0
+    on_short_click:
+      - lvgl.page.show: kitchen
+    widgets:
+      - type: label
+        align: CENTER
+        text_font: montserrat_16
+        text_color: 0xFFFFFF
+        text: ""   # utensils icon
+
+  - type: button
+    width: 52
+    height: 52
+    bg_color: 0x33394A
+    border_width: 0
+    shadow_width: 0
+    on_short_click:
+      - lvgl.page.show: outdoor
+    widgets:
+      - type: label
+        align: CENTER
+        text_font: montserrat_16
+        text_color: 0xFFFFFF
+        text: ""   # tree icon
